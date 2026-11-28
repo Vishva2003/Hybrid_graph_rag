@@ -124,6 +124,13 @@ class VectorStore:
     def get_index_size(self) -> int:
         info = self.client.get_collection(self.collection_name)
         return info.points_count or 0
+    
+    def close(self) -> None:
+        """Explicitly close the Qdrant client to avoid __del__ at shutdown."""
+        try:
+            self.client.close()
+        except Exception:
+            pass
 
 # unit testing 
 

@@ -6,10 +6,12 @@ from dotenv import load_dotenv
 load_dotenv()
 
 # Project paths
-PROJECT_ROOT = Path(__file__).parent
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
 DATA_RAW = PROJECT_ROOT / "data" / "raw"
 DATA_PROCESSED = PROJECT_ROOT / "data" / "processed"
 VECTOR_DB_PATH = PROJECT_ROOT / "vector_db"
+DATA_INDEXES = PROJECT_ROOT / "data" / "indexes"
+
 
 
 
@@ -25,8 +27,11 @@ EMBEDDING_MODEL = "BAAI/bge-small-en-v1.5"
 BATCH_SIZE = 32
 
 #Extractor
-EXTRACTOR_MODEL = os.getenv("EXTRACTOR_MODEL", "gemini-2.5-flash")
-GOOGLE_API_KEY = os.getenv("GOOGLE_API_KEY")
+EXTRACTOR_MODEL = "gemma4-64k:latest"
+
+#Local model gemma 4
+DEFAULT_MODEL = "gemma4-64k:latest"
+OLLAMA_BASE_URL = "http://localhost:11434"
 
 # Reranking settings
 CROSS_ENCODER_MODEL = "cross-encoder/qnli-distilroberta-base"
@@ -59,3 +64,37 @@ models = {
         "MiniMax-m1": "minimax/minimax-m1",
         "Ministral-3": "mistralai/ministral-3b-2512"
     }
+
+
+class Settings:
+    # paths
+    project_root = PROJECT_ROOT
+    raw_dir = DATA_RAW
+    processed_dir = DATA_PROCESSED
+    indexes_dir = DATA_INDEXES
+
+    # bm25
+    bm25_persist_path = DATA_INDEXES / "bm25_index.pkl"
+
+    # qdrant
+    qdrant_mode = os.getenv("QDRANT_MODE", "local")           # "local" | "server"
+    qdrant_path = DATA_INDEXES / "qdrant"
+    qdrant_url = os.getenv("QDRANT_URL", "http://localhost:6333")
+    qdrant_collection = os.getenv("QDRANT_COLLECTION", "hybrid_graphrag")
+
+    # graph
+    graph_persist_path = DATA_INDEXES / "graph.gpickle"
+
+    # retrieval
+    bm25_top_k = int(os.getenv("BM25_TOP_K", 10))
+    vector_top_k = int(os.getenv("VECTOR_TOP_K", 10))
+    rrf_k = int(os.getenv("RRF_K", 60))
+    final_top_k = int(os.getenv("FINAL_TOP_K", 5))
+
+    def __init__(self):
+        # create needed dirs on first import — safe & idempotent
+        for d in (self.raw_dir, self.processed_dir, self.indexes_dir):
+            d.mkdir(parents=True, exist_ok=True)
+
+
+settings = Settings()

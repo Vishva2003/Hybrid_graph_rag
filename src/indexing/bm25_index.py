@@ -3,6 +3,8 @@ from rank_bm25 import BM25Okapi
 from llama_index.core.schema import TextNode, NodeWithScore
 import logging
 import re
+import pickle
+from pathlib import Path
 
 
 logger = logging.getLogger(__name__)
@@ -65,6 +67,36 @@ class BM25Indexer:
 
         logger.info(f"BM25 retrieved {len(results)} nodes for query: '{query[:50]}...'")
         return results
+    
+    
+    def search_ids(self, query: str, top_k: int = 10) -> List[Tuple[str, float]]:
+        """Return (node_id, score) pairs — mirrors VectorStore.search_ids()."""
+        results = self.retrieve(query, top_k=top_k)
+        return [(r.node.id_, r.score) for r in results]
+
+    # ---------- NEW: persistence ----------
+    def save(self, path: str | Path) -> None:
+        """Pickle the whole indexer (BM25Okapi + nodes + tokens)."""
+        path = Path(path)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with open(path, "wb") as f:
+            pickle.dump(self, f)
+        logger.info("BM25 index saved → %s", path)
+
+    @classmethod
+    def load(cls, path: str | Path) -> "BM25Indexer":
+        """Load a previously saved BM25Indexer."""
+        path = Path(path)
+        if not path.exists():
+            raise FileNotFoundError(f"BM25 index not found: {path}")
+        with open(path, "rb") as f:
+            obj = pickle.load(f)
+        if not isinstance(obj, cls):
+            raise TypeError(
+                f"Pickle at {path} is {type(obj).__name__}, expected {cls.__name__}"
+            )
+        logger.info("BM25 index loaded from %s (%d docs)", path, obj.get_index_size())
+        return obj
 
     def get_index_size(self) -> int:
         return len(self.nodes)

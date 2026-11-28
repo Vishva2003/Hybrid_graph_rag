@@ -1,7 +1,7 @@
 from typing import List, Dict, Any
 from llama_index.core.schema import TextNode
-from llama_index.llms.google_genai import GoogleGenAI
-from src.config import OPENROUTER_API_KEY, OPENROUTER_BASE_URL, EXTRACTOR_MODEL, GOOGLE_API_KEY
+from llama_index.llms.ollama import Ollama
+from src.config import EXTRACTOR_MODEL, OLLAMA_BASE_URL
 import json
 import logging
 import re
@@ -16,14 +16,16 @@ class GraphExtractor:
 
     def __init__(
         self,
-        model: str = EXTRACTOR_MODEL,          # You can change this
-        temperature: float = 0.0
+        model: str = EXTRACTOR_MODEL,
+        base_url: str = OLLAMA_BASE_URL,
+        temperature: float = 0.0,
+        request_timeout: float = 120.0,
     ):
-        self.llm = GoogleGenAI(
+        self.llm = Ollama(
             model=model,
-            api_key= GOOGLE_API_KEY,  
+            base_url=base_url,
             temperature=temperature,
-            max_tokens= 1024
+            request_timeout=request_timeout,
         )
 
         self.system_prompt = """
@@ -66,25 +68,29 @@ Return only the JSON:"""
             logger.warning(f"Failed to extract/parse: {e}")
             return {"entities": [], "relationships": []}
 
-    def extract_from_nodes(self, nodes: List[TextNode]) -> List[Dict[str, Any]]:
+    def extract_from_nodes(
+        self, nodes: List[TextNode], max_nodes: int | None = None
+    ) -> List[Dict[str, Any]]:
+        if max_nodes:
+            nodes = nodes[:max_nodes]
+    
         results = []
-
+    
         for i, node in enumerate(nodes, 1):
-            logger.info(f"Extracting node {i}/{len(nodes)}...")
+            logger.info("Extracting node %d/%d (%s)", i, len(nodes), node.id_)
             text = node.get_content(metadata_mode="none")
             extraction = self.extract_from_text(text)
-
+    
             results.append({
-                "node_id": node.node_id,
+                "node_id": node.id_,
                 "entities": extraction.get("entities", []),
                 "relationships": extraction.get("relationships", []),
-                "metadata": node.metadata
+                "metadata": node.metadata,
             })
-
-        logger.info(f"Finished extracting from {len(nodes)} nodes")
+    
+        logger.info("Finished extracting from %d nodes", len(nodes))
         return results
-    
-    
+        
 #unit test
 
 if __name__ == "__main__":
