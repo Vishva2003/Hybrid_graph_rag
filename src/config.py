@@ -34,7 +34,7 @@ DEFAULT_MODEL = "gemma4-64k:latest"
 OLLAMA_BASE_URL = "http://localhost:11434"
 
 # Reranking settings
-CROSS_ENCODER_MODEL = "cross-encoder/qnli-distilroberta-base"
+CROSS_ENCODER_MODEL = "BAAI/bge-reranker-v2-m3"
 
 # Chunking settings
 CHUNK_SIZE = 1000
