@@ -11,8 +11,7 @@ DATA_RAW = PROJECT_ROOT / "data" / "raw"
 DATA_PROCESSED = PROJECT_ROOT / "data" / "processed"
 VECTOR_DB_PATH = PROJECT_ROOT / "vector_db"
 DATA_INDEXES = PROJECT_ROOT / "data" / "indexes"
-
-
+EVALUATION = PROJECT_ROOT/ 'data' / 'evaluation'
 
 
 #Openrouter API
@@ -46,6 +45,9 @@ TOP_K_RESULTS = 20
 # Create directories if they don't exist
 DATA_RAW.mkdir(parents=True, exist_ok=True)
 DATA_PROCESSED.mkdir(parents=True, exist_ok=True)
+VECTOR_DB_PATH.mkdir(parents=True, exist_ok=True)
+DATA_INDEXES.mkdir(parents=True, exist_ok=True)
+EVALUATION.mkdir(parents=True, exist_ok=True)
 
 SUPPORTED_EXTENSIONS = {
     '.pdf': 'pdf',
@@ -72,6 +74,7 @@ class Settings:
     raw_dir = DATA_RAW
     processed_dir = DATA_PROCESSED
     indexes_dir = DATA_INDEXES
+    
 
     # bm25
     bm25_persist_path = DATA_INDEXES / "bm25_index.pkl"
@@ -84,12 +87,22 @@ class Settings:
 
     # graph
     graph_persist_path = DATA_INDEXES / "graph.gpickle"
+    
+    #extractor
+    extractor_model = EXTRACTOR_MODEL
 
     # retrieval
     bm25_top_k = int(os.getenv("BM25_TOP_K", 10))
     vector_top_k = int(os.getenv("VECTOR_TOP_K", 10))
     rrf_k = int(os.getenv("RRF_K", 60))
     final_top_k = int(os.getenv("FINAL_TOP_K", 5))
+    
+    #ragas
+    evaluation_dir = EVALUATION /"golden_questions.jsonl"
+    ragas_output_dir = EVALUATION/ "ragas_results.csv"
+    
+    #ollama
+    ollama_base_url = "http://localhost:11434"
 
     def __init__(self):
         # create needed dirs on first import — safe & idempotent
