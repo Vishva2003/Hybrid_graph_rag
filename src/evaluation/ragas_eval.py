@@ -1,6 +1,8 @@
 import logging
 from typing import List, Dict, Any
+from pathlib import Path
 from datasets import Dataset
+from ragas import RunConfig
 from ragas import evaluate
 from ragas.metrics import (
     faithfulness,
@@ -102,12 +104,11 @@ class RAGASEvaluator:
             output = self._run_pipeline(question)
 
             item = {
-                "question": output["question"],
-                "answer": output["answer"],
-                "contexts": output["contexts"],
+                "user_input": output["question"],
+                "response": output["answer"],
+                "retrieved_contexts": output["contexts"],
+                "reference": ground_truths[i - 1] if ground_truths else "",
             }
-            if ground_truths:
-                item["ground_truth"] = ground_truths[i - 1]
 
             results.append(item)
 
@@ -119,6 +120,8 @@ class RAGASEvaluator:
             metrics=self.metrics,
             llm=self.llm_wrapper,
             embeddings=self.emb_wrapper,
+            raise_exceptions=True,
+            run_config=RunConfig(max_workers=1, timeout=180),
         )
 
         return score
