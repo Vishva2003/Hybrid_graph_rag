@@ -26,6 +26,10 @@ class GraphExtractor:
             base_url=base_url,
             temperature=temperature,
             request_timeout=request_timeout,
+            additional_kwargs={
+                "num_predict": 400,
+                "num_ctx": 4096,          # ← shrink KV cache
+            },
         )
 
         self.system_prompt = """
