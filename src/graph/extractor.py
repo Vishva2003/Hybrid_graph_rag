@@ -1,7 +1,7 @@
 from typing import List, Dict, Any
 from llama_index.core.schema import TextNode
 from llama_index.llms.ollama import Ollama
-from src.config import EXTRACTOR_MODEL, OLLAMA_BASE_URL
+from src.config import settings
 import json
 import logging
 import re
@@ -16,8 +16,8 @@ class GraphExtractor:
 
     def __init__(
         self,
-        model: str = EXTRACTOR_MODEL,
-        base_url: str = OLLAMA_BASE_URL,
+        model: str = settings.extractor_model,
+        base_url: str = settings.ollama_base_url,
         temperature: float = 0.0,
         request_timeout: float = 120.0,
     ):

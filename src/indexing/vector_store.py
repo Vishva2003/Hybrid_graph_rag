@@ -4,10 +4,10 @@ from typing import List, Optional, Tuple
 
 from llama_index.core.schema import NodeWithScore, TextNode
 from qdrant_client import QdrantClient, models
+from src.config import settings
 
 logger = logging.getLogger(__name__)
 
-MODEL_NAME = "BAAI/bge-small-en-v1.5"
 VECTOR_SIZE = 384  # bge-small-en-v1.5 output dims
 
 
@@ -19,7 +19,7 @@ class VectorStore:
 
     def __init__(
         self,
-        collection_name: str = "hybrid_graphrag",
+        collection_name: str = settings.qdrant_collection,
         path: Optional[str] = None,
         url: Optional[str] = None,
     ):
@@ -71,7 +71,7 @@ class VectorStore:
                 models.PointStruct(
                     id=point_uuid,
                     vector=models.Document(
-                        text=node.text, model=MODEL_NAME
+                        text=node.text, model=settings.extractor_model
                     ),
                     payload=payload,
                 )

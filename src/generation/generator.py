@@ -2,7 +2,7 @@ from typing import List, Optional
 from llama_index.core.schema import NodeWithScore
 from llama_index.llms.ollama import Ollama
 from src.generation.prompts import graph_qa_prompt, qa_prompt
-from src.config import DEFAULT_MODEL, settings
+from src.config import settings
 import logging
 
 logger = logging.getLogger(__name__)
@@ -15,8 +15,8 @@ class Generator:
 
     def __init__(
         self,
-        model: str = DEFAULT_MODEL,          # Change if needed (e.g. gemma2:2b or gemma2:9b)
-        temperature: float = 0.2,
+        model: str = settings.ollama_model,
+        temperature: float = 0.5,
         request_timeout: float = 120.0
     ):
         self.model_name = model
@@ -25,7 +25,7 @@ class Generator:
             model=model,
             temperature=temperature,
             request_timeout=request_timeout,
-            base_url="http://localhost:11434"
+            base_url=settings.ollama_base_url
         )
 
         logger.info(f"Generator initialized with Ollama model: {model}")

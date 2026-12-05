@@ -19,7 +19,7 @@ from llama_index.core.schema import NodeWithScore
 from src.retrieval.hybrid_retriever import HybridRetriever, build_hybrid_retriever
 from src.generation.generator import Generator
 from src.retrieval.reranker import BGEReranker
-from src.config import DEFAULT_MODEL, OLLAMA_BASE_URL, EMBEDDING_MODEL, settings
+from src.config import settings
 
 logger = logging.getLogger(__name__)
 
@@ -34,14 +34,14 @@ class RAGASEvaluator:
         retriever: HybridRetriever = None,
         generator: Generator = None,
         reranker: BGEReranker = None,
-        top_k: int = 5,
+        top_k: int = settings.final_top_k,
         use_reranker: bool = True,
-        ollama_model: str = DEFAULT_MODEL,
-        ollama_base_url: str = OLLAMA_BASE_URL,
+        ollama_model: str = settings.ollama_model,
+        ollama_base_url: str = settings.ollama_base_url,
     ):
         self.retriever = retriever or build_hybrid_retriever(include_graph=True)
-        self.generator = generator or Generator(model=ollama_model)
-        self.reranker = reranker or BGEReranker(model_name="BAAI/bge-reranker-v2-m3")
+        self.generator = generator or Generator(model=settings.ollama_model)
+        self.reranker = reranker or BGEReranker(model_name=settings.reranker_model)
         self.top_k = top_k
         self.use_reranker = use_reranker
 

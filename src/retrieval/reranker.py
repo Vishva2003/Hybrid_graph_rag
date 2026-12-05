@@ -1,7 +1,7 @@
 from typing import List
 from sentence_transformers import CrossEncoder
 from llama_index.core.schema import NodeWithScore, QueryBundle
-from src.config import CROSS_ENCODER_MODEL
+from src.config import settings
 import logging
 
 logger = logging.getLogger(__name__)
@@ -16,7 +16,7 @@ class BGEReranker:
         - BAAI/bge-reranker-large
     """
 
-    def __init__(self, model_name: str = CROSS_ENCODER_MODEL):
+    def __init__(self, model_name: str = settings.reranker_model):
         self.model_name = model_name
         logger.info(f"Loading reranker model: {model_name}")
         
