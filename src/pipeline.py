@@ -9,13 +9,16 @@ Hybrid-GraphRAG pipeline — self-healing orchestrator.
 Creates directories and builds artifacts on first use. Subsequent calls
 load from disk. Pass rebuild=True to force a full rebuild.
 """
-
+import sys
 import logging
 import pickle
 from pathlib import Path
 from typing import List, Optional, Tuple
 
 from llama_index.core.schema import NodeWithScore
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(PROJECT_ROOT))
 
 from src.config import settings
 
@@ -27,8 +30,8 @@ class Pipeline:
         self,
         use_reranker: bool = False,
         use_graph: bool = True,
-        chunk_size: int = 700,
-        chunk_overlap: int = 100,
+        chunk_size: int = settings.chunk_size,
+        chunk_overlap: int = settings.chunk_overlap,
         max_graph_nodes: Optional[int] = None,
     ):
         self.use_reranker = use_reranker
@@ -55,7 +58,7 @@ class Pipeline:
             settings.evaluation_dir,
         ):
             Path(d).mkdir(parents=True, exist_ok=True)
-        logger.info("Data dirs ready under %s", settings.data_dir)
+        logger.info("Data dirs ready under %s", settings.raw_dir)
 
     # =========================================================
     # 1. INGEST — load or build nodes
@@ -215,7 +218,7 @@ class Pipeline:
     def query(
         self,
         question: str,
-        top_k: int = 5,
+        top_k: int = settings.final_top_k,
         return_nodes: bool = True,
     ) -> Tuple[str, List[NodeWithScore]]:
         """Retrieve → Rerank → Generate. Returns (answer, nodes)."""

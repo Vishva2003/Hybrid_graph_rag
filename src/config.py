@@ -48,14 +48,15 @@ class Settings(BaseSettings):
     # ---------- chunking / retrieval ----------
     chunk_size: int    = 1000
     chunk_overlap: int = 200
+    batch_size:int = 3
     top_k_results: int = 20
     bm25_top_k: int    = 10
     vector_top_k: int  = 10
     rrf_k: int         = 60
-    final_top_k: int   = 5
+    final_top_k: int   = 10
 
     # ---------- qdrant ----------
-    qdrant_mode: str       = "local"
+    qdrant_mode: str       = "server"
     qdrant_url: str        = "http://localhost:6333"
     qdrant_collection: str = "hybrid_graphrag"
 
@@ -77,8 +78,13 @@ class Settings(BaseSettings):
 
     @computed_field
     @property
+    def cache_path(self) -> Path:
+        return self.indexes_dir / "extraction_cache.json"
+
+    @computed_field
+    @property
     def golden_questions_path(self) -> Path:
-        return self.evaluation_dir / "golden_questions.jsonl"
+        return self.evaluation_dir / "golden_questions.json"
 
     @computed_field
     @property

@@ -8,7 +8,8 @@ from src.config import settings
 
 logger = logging.getLogger(__name__)
 
-VECTOR_SIZE = 384  # bge-small-en-v1.5 output dims
+VECTOR_SIZE = 1024
+# bge-small-en-v1.5 output dims
 
 
 class VectorStore:
@@ -44,6 +45,17 @@ class VectorStore:
                 ),
             )
             logger.info("Created Qdrant collection %r", self.collection_name)
+        else:
+            info = self.client.get_collection(self.collection_name)
+            existing_size = info.config.params.vectors.size
+            if existing_size != VECTOR_SIZE:
+                raise ValueError(
+                    f"Qdrant collection '{self.collection_name}' was built with "
+                    f"{existing_size}-dim vectors, but MODEL_NAME='{settings.embedding_model}' "
+                    f"produces {VECTOR_SIZE}-dim vectors. Either:\n"
+                    f"  1. Change MODEL_NAME to match the collection, OR\n"
+                    f"  2. Delete the collection and re-run 02_build_indexes.py"
+                )
 
     # ---------- build ----------
     def index(self, nodes: List[TextNode]) -> None:
@@ -71,7 +83,7 @@ class VectorStore:
                 models.PointStruct(
                     id=point_uuid,
                     vector=models.Document(
-                        text=node.text, model=settings.extractor_model
+                        text=node.text, model=settings.embedding_model
                     ),
                     payload=payload,
                 )
@@ -88,7 +100,7 @@ class VectorStore:
         """Return (node_id, score) pairs, mirroring BM25Indexer.search_ids()."""
         hits = self.client.query_points(
             collection_name=self.collection_name,
-            query=models.Document(text=query, model=MODEL_NAME),
+            query=models.Document(text=query, model=settings.embedding_model),
             limit=top_k,
         ).points
 
@@ -102,7 +114,7 @@ class VectorStore:
         """Return NodeWithScore objects, mirroring BM25Indexer.retrieve()."""
         hits = self.client.query_points(
             collection_name=self.collection_name,
-            query=models.Document(text=query, model=MODEL_NAME),
+            query=models.Document(text=query, model=settings.embedding_model),
             limit=top_k,
         ).points
 
