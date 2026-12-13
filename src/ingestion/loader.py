@@ -42,18 +42,3 @@ class DocumentLoader:
                 )
 
         return documents
-
-# unit testing 
-
-if __name__ == "__main__":
-    
-    PROJECT_ROOT = Path(__file__).resolve().parents[2]
-    file_path = PROJECT_ROOT / "data" / "raw" / "The+48+Laws+Of+Power.pdf"
-
-    loader = DocumentLoader()
-    docs = loader.load_pdf(file_path)
-
-    print(f"Loaded {len(docs)} pages from {file_path.name}")
-    print(f"First page metadata: {docs[0].metadata}")
-    print("--- preview (first 500 chars of page 1) ---")
-    print(docs[0].text[:500])

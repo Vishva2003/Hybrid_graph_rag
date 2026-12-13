@@ -230,31 +230,3 @@ class GraphExtractor:
             len(output), total_ents, total_rels,
         )
         return output
-
-
-# =========================================================
-# unit test
-# =========================================================
-if __name__ == "__main__":
-    import pickle
-
-    logging.basicConfig(
-        level=logging.INFO, format="%(levelname)s %(name)s: %(message)s"
-    )
-
-    nodes_pkl = settings.processed_dir / "nodes_with_embeddings.pkl"
-    if not nodes_pkl.exists():
-        raise SystemExit(f"Nodes pickle not found: {nodes_pkl}")
-
-    with open(nodes_pkl, "rb") as f:
-        nodes = pickle.load(f)
-    logger.info("Loaded %d nodes", len(nodes))
-
-    extractor = GraphExtractor(batch_size=3)
-    results = extractor.extract_from_nodes(nodes, max_nodes=9)
-
-    for item in results:
-        print(f"node: {item['node_id']}")
-        print("  Entities:", item["entities"])
-        print("  Relationships:", item["relationships"])
-        print("-" * 50)

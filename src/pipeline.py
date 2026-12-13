@@ -17,9 +17,6 @@ from typing import List, Optional, Tuple
 
 from llama_index.core.schema import NodeWithScore
 
-PROJECT_ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(PROJECT_ROOT))
-
 from src.config import settings
 
 logger = logging.getLogger(__name__)
@@ -244,54 +241,3 @@ class Pipeline:
         if self.retriever is not None and hasattr(self.retriever, "close"):
             self.retriever.close()
         self.retriever = None
-
-
-# =========================================================
-# CLI test
-# =========================================================
-if __name__ == "__main__":
-    import argparse
-
-    logging.basicConfig(
-        level=logging.INFO,
-        format="%(levelname)s %(name)s: %(message)s",
-    )
-
-    parser = argparse.ArgumentParser(description="Hybrid-GraphRAG pipeline")
-    parser.add_argument("query", nargs="*", help="Optional question")
-    parser.add_argument("--rebuild", action="store_true")
-    parser.add_argument("--no-graph", action="store_true")
-    parser.add_argument("--with-reranker", action="store_true")
-    parser.add_argument("--max-graph-nodes", type=int, default=None)
-    args = parser.parse_args()
-
-    p = Pipeline(
-        use_graph=not args.no_graph,
-        use_reranker=args.with_reranker,
-        max_graph_nodes=args.max_graph_nodes,
-    )
-
-    try:
-        p.setup(rebuild=args.rebuild)
-
-        if args.query:
-            q = " ".join(args.query)
-            answer, nodes = p.query(q, top_k=5)
-            print(f"\nQ: {q}\n")
-            print(f"A: {answer or '(no generator)'}\n")
-            for i, n in enumerate(nodes, 1):
-                page = n.node.metadata.get("page", "?")
-                print(f"[{i}] p{page} | score={n.score:.3f} | {n.node.text[:100]}...")
-        else:
-            while True:
-                q = input("\nAsk (or 'exit'): ").strip()
-                if q.lower() in {"exit", "quit", "q", ""}:
-                    break
-                answer, nodes = p.query(q, top_k=5)
-                print("\n" + "-" * 60)
-                print(answer or "(no generator)")
-                for i, n in enumerate(nodes, 1):
-                    page = n.node.metadata.get("page", "?")
-                    print(f"[{i}] p{page} | score={n.score:.3f}")
-    finally:
-        p.close()
