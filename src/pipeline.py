@@ -32,7 +32,7 @@ class Pipeline:
         use_graph: bool = True,
         chunk_size: int = settings.chunk_size,
         chunk_overlap: int = settings.chunk_overlap,
-        max_graph_nodes: Optional[int] = None,
+        max_graph_nodes: Optional[int] = None
     ):
         self.use_reranker = use_reranker
         self.use_graph = use_graph
