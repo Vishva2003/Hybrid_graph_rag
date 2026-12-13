@@ -8,9 +8,8 @@ from src.config import settings
 
 logger = logging.getLogger(__name__)
 
-VECTOR_SIZE = 1024
+VECTOR_SIZE = settings.vector_dim
 # bge-small-en-v1.5 output dims
-
 
 class VectorStore:
     """

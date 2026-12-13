@@ -39,6 +39,7 @@ class Settings(BaseSettings):
 
     # ---------- models ----------
     embedding_model: str    = "BAAI/bge-small-en-v1.5"
+    vector_dim:int=384
     extractor_model: str    = "gemma4-64k:latest"
     ollama_model: str       = "gemma4-64k:latest"
     ollama_base_url: str    = "http://localhost:11434"
@@ -56,7 +57,7 @@ class Settings(BaseSettings):
     final_top_k: int   = 10
 
     # ---------- qdrant ----------
-    qdrant_mode: str       = "server"
+    qdrant_mode: str       = "local"
     qdrant_url: str        = "http://localhost:6333"
     qdrant_collection: str = "hybrid_graphrag"
 

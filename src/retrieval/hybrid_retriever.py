@@ -146,7 +146,7 @@ def build_hybrid_retriever(include_graph: bool = False) -> HybridRetriever:
         )
     bm25 = BM25Indexer.load(settings.bm25_persist_path)
 
-    if settings.qdrant_mode == "server":
+    if settings.qdrant_mode == "local":
         vector = VectorStore(
             collection_name=settings.qdrant_collection,
             url=settings.qdrant_url,

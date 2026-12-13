@@ -64,7 +64,7 @@ def main():
     # 5. Qdrant vector index
     # --------------------------
     logger.info("Building Qdrant index (mode=%s)...", settings.qdrant_mode)
-    if settings.qdrant_mode == "server":
+    if settings.qdrant_mode == "local":
         vector = VectorStore(
             collection_name=settings.qdrant_collection,
             url=settings.qdrant_url,
